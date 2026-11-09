@@ -5,6 +5,7 @@ Created on December 27, 2021
 import seaborn                                                       as sns
 import matplotlib.pyplot                                             as plt
 import numpy                                                         as np
+from   matplotlib.container                                          import BarContainer
 
 from   lendres.plotting.PlotHelper                                   import PlotHelper
 from   lendres.plotting.AxesHelper                                   import AxesHelper
@@ -78,14 +79,12 @@ class UnivariateAnalysis():
         -------
         None.
         """
-        # Number of entries.
-        total = 0
+        bars = [bar for container in axes.containers if isinstance(container, BarContainer) for bar in container.patches]
+        total = sum(bar.get_height() for bar in bars)
+        if total == 0:
+            return
 
-        # Find the total count first.
-        for patch in axes.patches:
-            total += patch.get_height()
-
-        for patch in axes.patches:
+        for patch in bars:
             # Percentage of the column.
             percentage = "{:.1f}%".format(100*patch.get_height()/total)
 

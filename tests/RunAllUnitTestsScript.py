@@ -3,7 +3,7 @@ Created on May 27, 2022
 @author: Lance A. Endres
 """
 from   lendres.path.Path                                             import Path
-from   Testing.UnitTestHelper                                        import UnitTestHelper
+from   UnitTestHelper                                                import UnitTestHelper
 
 
 import warnings
