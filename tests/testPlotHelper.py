@@ -192,6 +192,48 @@ class TestPlotHelper(unittest.TestCase):
         self.assertRaises(Exception, PlotHelper.PushSettings, formatSettings="invalid")
 
 
+    def testMultipleAxisSpacing(self):
+        PlotHelper.SetSettings(xAxisSpacing=32, yAxisSpacing=0.25, scale=0.5)
+        self.addCleanup(PlotHelper.ResetSettings)
+        # Custom spacing is independent of the plotting scale and font sizes.
+        with plt.rc_context({"axes.labelsize": "large", "xtick.labelsize": "small"}):
+            figure, xAxes = PlotHelper.NewMultiXAxesFigure(4)
+            self.addCleanup(plt.close, figure)
+            figure.canvas.draw()
+            self.assertEqual(xAxes[1].spines["top"].get_position(), ("outward", 32))
+            self.assertEqual(xAxes[2].spines["top"].get_position(), ("outward", 64))
+            self.assertEqual(xAxes[-1].xaxis.get_label_position(), "bottom")
+            self.assertEqual(xAxes[-1].spines["top"].get_position(), ("outward", 0))
+
+            figure, yAxes = PlotHelper.NewMultiYAxesFigure(4)
+            self.addCleanup(plt.close, figure)
+            figure.canvas.draw()
+            self.assertEqual(yAxes[0].yaxis.get_label_position(), "left")
+            for axes, position in zip(yAxes[1:], [1.0, 1.25, 1.5]):
+                self.assertEqual(axes.spines["right"].get_position(), ("axes", position))
+
+
+    def testDefaultAxisSpacing(self):
+        with plt.rc_context({"axes.labelsize": 20, "xtick.labelsize": 16}):
+            figure, xAxes = PlotHelper.NewMultiXAxesFigure(3)
+            self.addCleanup(plt.close, figure)
+            self.assertEqual(xAxes[1].spines["top"].get_position(), ("outward", 55))
+            figure, yAxes = PlotHelper.NewMultiYAxesFigure(3)
+            self.addCleanup(plt.close, figure)
+            self.assertEqual(yAxes[2].spines["right"].get_position(), ("axes", 1.15))
+
+
+    def testAxisSpacingSettings(self):
+        settings = FormatSettings(xAxisSpacing=40, yAxisSpacing=0.2)
+        PlotHelper.SetSettings(settings)
+        self.addCleanup(PlotHelper.ResetSettings)
+        PlotHelper.PushSettings(yAxisSpacing=0)
+        self.assertEqual(PlotHelper.FormatSettings.XAxisSpacing, 40)
+        self.assertEqual(PlotHelper.FormatSettings.YAxisSpacing, 0)
+        PlotHelper.PopSettings()
+        self.assertEqual(PlotHelper.FormatSettings.YAxisSpacing, 0.2)
+
+
     def CreateBasicPlot(self, title):
         PlotHelper.Format()
 
