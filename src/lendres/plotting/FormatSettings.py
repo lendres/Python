@@ -18,7 +18,8 @@ class FormatSettings():
     """
 
 
-    def __init__(self, parameterFile:str="default", overrides:dict={}, scale:int=1.0, annotationSize:int=12, lineColorCycle:str="seaborn"):
+    def __init__(self, parameterFile:str="default", overrides:dict={}, scale:int=1.0, annotationSize:int=12, lineColorCycle:str="seaborn",
+                 xAxisSpacing:float=None, yAxisSpacing:float=None):
         """
         Constructors
 
@@ -35,6 +36,11 @@ class FormatSettings():
             The font size (in points) used for labeling (annotating) a figure.  Annotations are additional information that is applied to a plot.  The default is 15.
         lineColorCycle : str, optional
             Name of the color cycle to use. The default is "seaborn".
+        xAxisSpacing : float, optional
+            Distance in points between consecutive top x-axes. By default the plotting scale determines the spacing.
+        yAxisSpacing : float, optional
+            Distance between consecutive right y-axes as a fraction of the axes width. By default the font sizes and
+            plotting scale determine the spacing.
 
         Returns
         -------
@@ -42,7 +48,9 @@ class FormatSettings():
         """
         # Overrides needs to exist before calling update.
         self.overrides = {}
-        self.Update(parameterFile, deepcopy(overrides), scale, annotationSize, lineColorCycle)
+        self.xAxisSpacing = None
+        self.yAxisSpacing = None
+        self.Update(parameterFile, deepcopy(overrides), scale, annotationSize, lineColorCycle, xAxisSpacing, yAxisSpacing)
 
 
     def Copy(self) -> Self:
@@ -54,10 +62,12 @@ class FormatSettings():
         : FormatSettings
             A new FormatSettings object.
         """
-        return FormatSettings(self.parameterFile, self.overrides, self.scale, self.annotationSize, self.lineColorCycle)
+        return FormatSettings(self.parameterFile, self.overrides, self.scale, self.annotationSize, self.lineColorCycle,
+                              self.xAxisSpacing, self.yAxisSpacing)
 
 
-    def Update(self, parameterFile:str=None, overrides:dict=None, scale:int=None, annotationSize:int=None, lineColorCycle:str=None) -> Self:
+    def Update(self, parameterFile:str=None, overrides:dict=None, scale:int=None, annotationSize:int=None, lineColorCycle:str=None,
+               xAxisSpacing:float=None, yAxisSpacing:float=None) -> Self:
         """
         Update the settings with new ones.
 
@@ -74,6 +84,11 @@ class FormatSettings():
             The font size (in points) used for labeling (annotating) a figure.  Annotations are additional information that is applied to a plot.  The default is 15.
         lineColorCycle : str, optional
             Name of the color cycle to use. The default is "seaborn".
+        xAxisSpacing : float, optional
+            Distance in points between consecutive top x-axes. By default the plotting scale determines the spacing.
+        yAxisSpacing : float, optional
+            Distance between consecutive right y-axes as a fraction of the axes width. By default the font sizes and
+            plotting scale determine the spacing.
 
         Returns
         -------
@@ -99,6 +114,11 @@ class FormatSettings():
         # Format style.  This is the default, it can be overridden in the call to "Format".
         if lineColorCycle is not None:
             self.lineColorCycle              = lineColorCycle
+
+        if xAxisSpacing is not None:
+            self.xAxisSpacing                = xAxisSpacing
+        if yAxisSpacing is not None:
+            self.yAxisSpacing                = yAxisSpacing
 
         return self
 
@@ -151,3 +171,23 @@ class FormatSettings():
     @LineColorCycle.setter
     def LineColorCycle(self, lineColorCycle):
         self.lineColorCycle = lineColorCycle
+
+
+    @property
+    def XAxisSpacing(self):
+        return self.xAxisSpacing
+
+
+    @XAxisSpacing.setter
+    def XAxisSpacing(self, spacing):
+        self.xAxisSpacing = spacing
+
+
+    @property
+    def YAxisSpacing(self):
+        return self.yAxisSpacing
+
+
+    @YAxisSpacing.setter
+    def YAxisSpacing(self, spacing):
+        self.yAxisSpacing = spacing

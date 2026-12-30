@@ -477,7 +477,7 @@ class PlotHelper():
         for i in range(1, numberOfAxes):
             axeses.insert(0, baseAxes.twiny())
 
-        AxesHelper.SetMultipleXAxisPostions(axeses, cls.FormatSettings.Scale)
+        AxesHelper.SetMultipleXAxisPostions(axeses, cls.FormatSettings.Scale, cls.FormatSettings.XAxisSpacing)
 
         return axeses
 
@@ -539,7 +539,7 @@ class PlotHelper():
             axeses.insert(0, baseAxes.twinx())
 
         # Change the positions of the y-axis labels and ticks.
-        AxesHelper.SetForMultipleYAxesPostions(axeses)
+        AxesHelper.SetForMultipleYAxesPostions(axeses, cls.FormatSettings.YAxisSpacing)
 
         return axeses
 

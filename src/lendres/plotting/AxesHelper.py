@@ -110,7 +110,7 @@ class AxesHelper():
 
 
     @classmethod
-    def SetMultipleXAxisPostions(cls, axeses:list[Axes], scale:float=1):
+    def SetMultipleXAxisPostions(cls, axeses:list[Axes], scale:float=1, spacing:float=None):
         """
         Sets the first Axes to have the x-axis labels and ticks at the top and offset each consecutive axis above it.
 
@@ -118,8 +118,10 @@ class AxesHelper():
         ----------
         axeses : list[Axes]
             List of Matplotlib Axes.
-        sale : float
+        scale : float
             Plotting scale from PlotHelper.
+        spacing : float, optional
+            Explicit distance in points between top spines, overriding the scale-based offset.
 
         Returns
         -------
@@ -136,8 +138,10 @@ class AxesHelper():
         m      = 4/3.0*(s1-s2)          # Slope.
         y0     = (4.0*s2-s1) / 3.0      # Y-intercept.
 
-        for i in range(1, numberOfAxes):
-            offset = m*scale + y0
+        # The last axes carries the bottom x-axis. Only space the top axes when an explicit gap is requested.
+        stop = numberOfAxes if spacing is None else numberOfAxes - 1
+        for i in range(1, stop):
+            offset = m*scale + y0 if spacing is None else i*spacing
             axeses[i].spines["top"].set_position(("outward", offset))
 
         # Move the first axis ticks and label to the top.
@@ -146,7 +150,7 @@ class AxesHelper():
 
 
     @classmethod
-    def SetForMultipleYAxesPostions(cls, axeses:list[Axes]):
+    def SetForMultipleYAxesPostions(cls, axeses:list[Axes], spacing:float=None):
         """
         Sets the first Axes to have the y-axis labels and ticks to the left.  The remainder of the axeses are positioned
         on the right side and offset from each other.
@@ -155,14 +159,13 @@ class AxesHelper():
         ----------
         axeses : list[Axes]
             List of Matplotlib Axes.
+        spacing : float, optional
+            Explicit distance between right spines in axes-width units (0.2 is 20% of the axes width).
 
         Returns
         -------
         None.
         """
-        from lendres.plotting.PlotHelper import PlotHelper
-        scale = PlotHelper.FormatSettings.Scale
-
         numberOfAxes = len(axeses)
 
         # Move the first axes y-axis to the left side.
@@ -170,10 +173,12 @@ class AxesHelper():
         axeses[0].yaxis.set_label_position("left")
         axeses[0].grid(False)
 
-        # Scale factor.  Accounts for different sizes of the axis title and tick lables.  Also accounts
-        # for the overall formatting scale.  The font sizes themselves would have been scaled by the scale
-        # factor.
-        scale = scale*plt.rcParams["axes.labelsize"]/(scale*20)*plt.rcParams["xtick.labelsize"]/(scale*16)
+        if spacing is None:
+            # Retain the automatic spacing based on the scaled axis title and tick label sizes.
+            from lendres.plotting.PlotHelper import PlotHelper
+            scale = PlotHelper.FormatSettings.Scale
+            scale = scale*plt.rcParams["axes.labelsize"]/(scale*20)*plt.rcParams["xtick.labelsize"]/(scale*16)
+            spacing = 0.15*scale
 
         for i in range(1, numberOfAxes):
             # Turn off everything except the bottom axes grid.  The bottom one resorts to the default.
@@ -185,7 +190,7 @@ class AxesHelper():
             axeses[i].yaxis.set_label_position("right")
 
             # Create an offset for consecutive right axis labels.
-            offset = 1.0 + (i-1)*0.15*scale
+            offset = 1.0 + (i-1)*spacing
             axeses[i].spines["right"].set_position(("axes", offset))
 
 
